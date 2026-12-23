@@ -1,0 +1,13 @@
+[/Script/EngineSettings.GameMapsSettings]
+EditorStartupMap=/Engine/Maps/Entry
+GameDefaultMap=/Engine/Maps/Entry
+
+[/Script/Engine.RendererSettings]
+r.DynamicGlobalIlluminationMethod=0
+r.ReflectionMethod=0
+r.Nanite.ProjectEnabled=False
+r.Shadow.Virtual.Enable=0
+r.DefaultFeature.MotionBlur=False
+r.DefaultFeature.AutoExposure=False
+r.AntiAliasingMethod=1
+r.PostProcessing.PropagateAlpha=1
