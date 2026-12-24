@@ -1,5 +1,6 @@
 #pragma once
 #include "DesktopWindow.h"
+#include "CompanionData.h"
 #include "DesktopFrames.h"
 #include "AvatarLife.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -37,8 +38,12 @@ struct FDesktopGallery {
             if(Rendering!=Id && IFileManager::Get().FileSize(*Thumbnail(Id))!=Side*Side*4) Waiting.Add(Id);
         };
         TArray<FString> Labels;
-        FString Root=FPaths::ProjectSavedDir();
+        FString Root=CompanionDataDir();
+#if WITH_EDITOR
         IFileManager::Get().FindFiles(Labels,*(Root/TEXT("Model_*.label")),true,false);
+#else
+        Labels.Add(TEXT("Model_Bundled.label"));
+#endif
         Labels.Sort();
         for(const auto& Name:Labels) {
             FString Path,Label;

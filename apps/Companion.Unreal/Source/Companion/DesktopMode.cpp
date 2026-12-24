@@ -73,11 +73,14 @@ void ADesktopMode::BeginPlay() {
     auto* World = GetWorld();
     auto* PC = World->GetFirstPlayerController();
     FString Path;
-    FFileHelper::LoadFileToString(Path,*(FPaths::ProjectSavedDir()/TEXT("AvatarPath.txt")));
+    FFileHelper::LoadFileToString(Path,*(CompanionDataDir()/TEXT("AvatarPath.txt")));
     auto* Mesh = LoadObject<USkeletalMesh>(nullptr,*Path);
     auto* Type = LoadClass<ACharacter>(nullptr,TEXT("/Game/Blueprints/SandboxCharacter_CMC.SandboxCharacter_CMC_C"));
     if (!Mesh || !Type || !PC) {
         UE_LOG(LogTemp,Error,TEXT("DESKTOP missing assets or controller"));
+#if !WITH_EDITOR
+        if(!Smoke) FPlatformMisc::MessageBoxExt(EAppMsgType::Ok,TEXT("Companion could not load its character or animations. Please repair the installation."),TEXT("Companion"));
+#endif
         FPlatformMisc::RequestExit(false);
         return;
     }
@@ -109,7 +112,7 @@ void ADesktopMode::BeginPlay() {
         FApp::SetUseFixedTimeStep(true);
     }
     if(!Smoke) Overlay->Settings(true);
-    if(!Smoke && FParse::Param(FCommandLine::Get(),TEXT("Menu"))) Overlay->VoiceRequest=6;
+    if(!Smoke && (!WITH_EDITOR || FParse::Param(FCommandLine::Get(),TEXT("Menu")))) Overlay->VoiceRequest=6;
     if(!Smoke && FParse::Param(FCommandLine::Get(),TEXT("ChaseCursor"))) {
         Overlay->Mode=Follow;
         UE_LOG(LogTemp,Display,TEXT("CHASE started in follow mode"));
@@ -298,6 +301,9 @@ void ADesktopMode::Tick(float Dt) {
     if(Voice->Studio.Testing) {
         if(Overlay->StudioResult || Time>100 || Overlay->VoiceError) {
             UE_LOG(LogTemp,Display,TEXT("DESKTOP %s STUDIO frames=%d"),Overlay->StudioResult==1 && Frames>20?TEXT("PASS"):TEXT("FAIL"),Frames);
+#if !WITH_EDITOR
+            FFileHelper::SaveStringToFile(Overlay->StudioResult==1 && Frames>20?TEXT("PASS"):TEXT("FAIL"),*(FPaths::ProjectSavedDir()/TEXT("StudioTest.txt")));
+#endif
             Ready=false;
             FPlatformMisc::RequestExit(false);
         }
@@ -310,6 +316,9 @@ void ADesktopMode::Tick(float Dt) {
         if(Voice->Tests==7 && !Voice->Stage && Life.Weights[11]<.01f && !Interactions->MotionClips.Spoken) Voice->Tests|=8;
         if(Time>16 || Voice->Tests==15) {
             UE_LOG(LogTemp,Display,TEXT("DESKTOP %s VOICE checks=%d"),Voice->Tests==15?TEXT("PASS"):TEXT("FAIL"),Voice->Tests);
+#if !WITH_EDITOR
+            FFileHelper::SaveStringToFile(Voice->Tests==15?TEXT("PASS"):TEXT("FAIL"),*(FPaths::ProjectSavedDir()/TEXT("VoiceTest.txt")));
+#endif
             Ready=false; FPlatformMisc::RequestExit(false);
         }
     } else if(Smoke) CheckSmoke();
@@ -375,7 +384,7 @@ void ADesktopMode::Accessories() {
     if(!Path.IsEmpty()){
         RetargetAsset=LoadObject<UIKRetargeter>(nullptr,*Path.TrimStartAndEnd());
         auto* Mesh=Cast<USkeletalMesh>(Body->GetSkinnedAsset());
-        if(RetargetAsset && RetargetAsset->GetPreviewMesh(ERetargetSourceOrTarget::Target)==Mesh) {
+        if(CompanionRigMatches(RetargetAsset,Mesh)) {
             Solver=new FCompanionRetarget();
             if(!Solver->Init(Driver->GetMesh()->GetSkeletalMeshAsset(),Mesh,RetargetAsset)) {
                 delete Solver;Solver=nullptr;

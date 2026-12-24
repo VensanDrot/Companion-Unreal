@@ -4,6 +4,13 @@
 Companion-Transfer*.zip
 Companion-Transfer*.partial
 Companion-NewPC*.zip
+*.msi
+*.msi.sha256
+*.wixpdb
+*.cab
+*.pak
+*.utoc
+*.ucas
 **/Binaries/
 **/DerivedDataCache/
 **/Intermediate/

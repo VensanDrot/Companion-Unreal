@@ -282,6 +282,7 @@ struct FDesktopWindow {
         }
         AppendMenuW(Popup,MF_POPUP,reinterpret_cast<UINT_PTR>(Props),TEXT("Portal props"));
         AppendMenuW(Popup,MF_SEPARATOR,0,nullptr);
+#if WITH_EDITOR
         if(Import.IsValid()) Item(ImportWait,*FString::Printf(TEXT("Importing (%ds) - keep current model"),int(FPlatformTime::Seconds()-ImportStarted)));
         Item(Upload,TEXT("Load VRM or GLB..."));
         Choices.Reset();
@@ -303,6 +304,7 @@ struct FDesktopWindow {
                 AddChoice(Label,Asset);
         }
         AppendMenuW(Popup,MF_POPUP,reinterpret_cast<UINT_PTR>(Library),TEXT("Saved models"));
+#endif
         Item(0,*FString::Printf(TEXT("%d FPS  /  %d Hz"),FPS,Hz),false);
         Item(Quit,TEXT("Exit Companion"));
         // TrackPopupMenu runs a nested message loop. Use a separate owner so
@@ -416,6 +418,7 @@ struct FDesktopWindow {
         }
     }
     void StartImport(const FString& Path) {
+#if WITH_EDITOR
         if(FParse::Param(FCommandLine::Get(),TEXT("StudioImportTest"))) PreviewImport=true;
         ImportStarted=FPlatformTime::Seconds();
         FString Saved=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir());
@@ -432,6 +435,10 @@ struct FDesktopWindow {
             if(PreviewImport) { PreviewImport=false; LibraryEvent=2; }
             else MessageBoxW(Handle,TEXT("Could not start Unreal importer."),TEXT("Companion"),MB_OK);
         }
+#else
+        PreviewImport=false;
+        LibraryEvent=2;
+#endif
     }
     POINT Start{};
     int Initial=0;

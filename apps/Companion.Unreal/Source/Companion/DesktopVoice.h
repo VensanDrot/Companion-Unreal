@@ -37,9 +37,16 @@ struct FDesktopVoice {
         FString Token=FGuid::NewGuid().ToString(EGuidFormats::Digits);
         Name=TEXT("\\\\.\\pipe\\Companion-Voice-")+Token;
         if(!Verify) Studio.Name=TEXT("Local\\Companion-Studio-")+Token;
+#if WITH_EDITOR
         FString Exe=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("../../artifacts/voice/Companion.Core.exe"));
+#else
+        FString Exe=FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Studio/Companion.Core.exe"));
+#endif
         FPaths::CollapseRelativeDirectories(Exe);
         FString Args=FString::Printf(TEXT("%s %u %s"),*Token,FPlatformProcess::GetCurrentProcessId(),Verify?TEXT("verify"):Studio.Testing?TEXT("studio-test"):TEXT("chat"));
+#if !WITH_EDITOR
+        Args+=FString::Printf(TEXT(" \"%s\""),*FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Gallery")));
+#endif
         if(FPaths::FileExists(Exe))
             Child=FPlatformProcess::CreateProc(*Exe,*Args,true,false,false,nullptr,0,nullptr,nullptr);
         if(!Child.IsValid()) {Failed(W);return;}

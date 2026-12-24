@@ -16,7 +16,8 @@ public partial class Studio
     // controls and pipe. Do not infer success from the local button highlight.
     internal async Task VerifyLive()
     {
-        string folder=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../studio"));
+        string folder=Program.InstalledGallery==null ? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../studio"))
+            : Path.Combine(GalleryPath,"Checks");
         Directory.CreateDirectory(folder);
         var file=Path.Combine(folder,"live.txt");
         File.WriteAllText(file,"Starting Studio playback checks\n");

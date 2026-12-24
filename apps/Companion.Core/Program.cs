@@ -57,6 +57,7 @@ internal sealed class Bridge : IDisposable
 
 internal static class Program
 {
+    internal static string? InstalledGallery { get; private set; }
     [STAThread]
     static int Main(string[] args)
     {
@@ -69,7 +70,8 @@ internal static class Program
         if(args.Length==2 && args[0]=="--studio-move-test") return Studio.VerifyMove(args[1]);
         if(args.Length==2 && args[0]=="--studio-test") return Studio.Verify(args[1]);
         if(args.Length==2 && args[0]=="--self-test") return SelfTest.Run(args[1]);
-        if(args.Length!=3 || !Guid.TryParseExact(args[0],"N",out _) || !int.TryParse(args[1],out int pid)) return 2;
+        if(args.Length is not (3 or 4) || !Guid.TryParseExact(args[0],"N",out _) || !int.TryParse(args[1],out int pid)) return 2;
+        if(args.Length==4) InstalledGallery=Path.GetFullPath(args[3]);
         try {
             using var bridge=new Bridge(args[0],pid);
             var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
@@ -82,18 +84,13 @@ internal static class Program
                             <.1 => default, <.8 => new Frame(1,1), <3.3=>new Frame(3,1,2,2,3,155),
                             <5.9 =>new Frame(3,2,5,5,4,140), _=>default };
                     } else {
-                        var chat=new Chat { OverlayProcess=pid };
-                        app.MainWindow=chat;
                         var panel=new Studio(bridge.Post);
                         panel.ConnectPreview(args[0]);
-                        bridge.PanelStatus=data=>{ panel.Status(data); chat.DesktopStatus(data); };
-                        panel.ChatRequested=cmd=>chat.Command(cmd,panel.Posture,panel.Current);
-                        bridge.Received=(cmd,activity,id)=>{
-                            chat.Command(cmd,activity,id);
-                            panel.Command(cmd,activity,id);
-                        };
-                        bridge.Current=chat.State;
                         if(args[2]=="studio-test") {
+                            // Run UI automation without opening a real conversation profile.
+                            app.MainWindow=panel;
+                            bridge.Received=panel.Command;
+                            bridge.Current=()=>default;
                             panel.ShowActivated=false;
                             panel.ShowInTaskbar=false;
                             panel.Opacity=0;
@@ -102,6 +99,16 @@ internal static class Program
                                 panel.Status(data);
                             };
                             _=panel.VerifyLive();
+                        } else {
+                            var chat=new Chat { OverlayProcess=pid };
+                            app.MainWindow=chat;
+                            bridge.PanelStatus=data=>{ panel.Status(data); chat.DesktopStatus(data); };
+                            panel.ChatRequested=cmd=>chat.Command(cmd,panel.Posture,panel.Current);
+                            bridge.Received=(cmd,activity,id)=>{
+                                chat.Command(cmd,activity,id);
+                                panel.Command(cmd,activity,id);
+                            };
+                            bridge.Current=chat.State;
                         }
                     }
                     await bridge.Run();

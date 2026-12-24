@@ -16,7 +16,9 @@ internal readonly record struct Transcript(string Text,float Confidence,float Si
 // history shared between utterances. Only completed WinMM buffers reach the decoder.
 internal static class LocalSpeech
 {
-    internal static readonly string Model=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../local/whisper/ggml-base.bin"));
+    internal static readonly string Model=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
+        File.Exists(Path.Combine(AppContext.BaseDirectory,"whisper","ggml-base.bin"))
+            ? "whisper/ggml-base.bin" : "../../local/whisper/ggml-base.bin"));
     private static readonly SemaphoreSlim Gate=new(1);
     private static WhisperFactory? factory;
     private static WhisperFactory Load()

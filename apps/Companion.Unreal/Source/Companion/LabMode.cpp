@@ -30,14 +30,14 @@ void ALabMode::BeginPlay(){
     auto* PC=W->GetFirstPlayerController();
     auto LoadPath=[](FString Name){
         FString Path;
-        FFileHelper::LoadFileToString(Path,*(FPaths::ProjectSavedDir()/Name));
+        FFileHelper::LoadFileToString(Path,*(CompanionDataDir()/Name));
         return Path.TrimStartAndEnd();
     };
     auto* Base=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/UEFN_Mannequin/Meshes/SKM_UEFN_Mannequin.SKM_UEFN_Mannequin"));
     auto* Avatar=LoadObject<USkeletalMesh>(nullptr,*LoadPath(TEXT("AvatarPath.txt")));
     Rig=LoadObject<UIKRetargeter>(nullptr,*CompanionRigPath(Avatar));
     Solver=new FCompanionRetarget();
-    if(!Rig || Rig->GetPreviewMesh(ERetargetSourceOrTarget::Target)!=Avatar || !Solver->Init(Base,Avatar,Rig)) {
+    if(!CompanionRigMatches(Rig,Avatar) || !Solver->Init(Base,Avatar,Rig)) {
         UE_LOG(LogTemp,Error,TEXT("LAB missing assets or IK setup failed"));
         FPlatformMisc::RequestExit(false);
         return;

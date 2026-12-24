@@ -1,4 +1,5 @@
 #pragma once
+#include "CompanionData.h"
 #include "Serialization/MemoryReader.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -42,7 +43,7 @@ struct FDesktopMotionBank {
     }
     bool Load() {
         TArray<uint8> Data;
-        if(!FFileHelper::LoadFileToArray(Data,*(FPaths::ProjectSavedDir()/TEXT("DesktopMotions.bytes"))) ||
+        if(!FFileHelper::LoadFileToArray(Data,*(CompanionDataDir()/TEXT("DesktopMotions.bytes"))) ||
            Data.Num()<12 || FMemory::Memcmp(Data.GetData(),"CMA2",4)) return false;
         FMemoryReader S(Data);
         S.Seek(4);

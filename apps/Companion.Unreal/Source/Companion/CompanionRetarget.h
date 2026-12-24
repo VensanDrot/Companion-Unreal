@@ -2,6 +2,17 @@
 #include "Retargeter/IKRetargeter.h"
 #include "Retargeter/IKRetargetProcessor.h"
 #include "Engine/SkeletalMesh.h"
+#include "CompanionData.h"
+
+inline bool CompanionRigMatches(UIKRetargeter* Rig,USkeletalMesh* Avatar) {
+#if WITH_EDITOR
+    return Rig && Rig->GetPreviewMesh(ERetargetSourceOrTarget::Target)==Avatar;
+#else
+    // The editor-only preview mesh may be stripped. The cooker stages
+    // one matching rig and the solver validates the skeleton at init.
+    return Rig && Avatar;
+#endif
+}
 
 struct FCompanionRetarget {
     FIKRetargetProcessor Processor;
@@ -48,9 +59,9 @@ inline FString CompanionRigPath(const USkeletalMesh* Mesh) {
     const FString Prefix=TEXT("/Game/Private/Life/V");
     if(Mesh && Mesh->GetPathName().StartsWith(Prefix)) {
         FString Key=Mesh->GetPathName().Mid(Prefix.Len(),16);
-        if(FFileHelper::LoadFileToString(Value,*(FPaths::ProjectSavedDir()/("Rig_"+Key+".txt"))))
+        if(FFileHelper::LoadFileToString(Value,*(CompanionDataDir()/("Rig_"+Key+".txt"))))
             return Value.TrimStartAndEnd();
     }
-    FFileHelper::LoadFileToString(Value,*(FPaths::ProjectSavedDir()/TEXT("RetargetPath.txt")));
+    FFileHelper::LoadFileToString(Value,*(CompanionDataDir()/TEXT("RetargetPath.txt")));
     return Value.TrimStartAndEnd();
 }

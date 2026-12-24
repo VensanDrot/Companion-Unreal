@@ -1,4 +1,5 @@
 #include "AvatarLife.h"
+#include "CompanionData.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/MorphTarget.h"
@@ -46,7 +47,7 @@ void FAvatarLife::Init(UPoseableMeshComponent* Mesh) {
     FString Key=Path.Mid(Prefix.Len(),16);
     FString Folder=Prefix+Key+TEXT("/");
     TArray<FString> Lines;
-    if(!FFileHelper::LoadFileToStringArray(Lines,*(FPaths::ProjectSavedDir()/("Motion_"+Key+".txt")))) return;
+    if(!FFileHelper::LoadFileToStringArray(Lines,*(CompanionDataDir()/("Motion_"+Key+".txt")))) return;
     Head=Mesh->GetBoneIndex("J_Bip_C_Head");
     Neck=Mesh->GetBoneIndex("J_Bip_C_Neck");
     EyeL=Mesh->GetBoneIndex("J_Adj_L_FaceEye");

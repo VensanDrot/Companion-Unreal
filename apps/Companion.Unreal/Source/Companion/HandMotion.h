@@ -1,4 +1,5 @@
 #pragma once
+#include "CompanionData.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/MemoryReader.h"
@@ -37,7 +38,7 @@ struct FHandMotion {
     }
     bool Load() {
         TArray<uint8> Bytes;
-        const FString Path=FPaths::ProjectSavedDir()/TEXT("HandMotion.bytes");
+        const FString Path=CompanionDataDir()/TEXT("HandMotion.bytes");
         if(!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes,*Path) ||
            Bytes.Num()<20 || FMemory::Memcmp(Bytes.GetData(),"HND1",4)) return false;
         FMemoryReader Input(Bytes);

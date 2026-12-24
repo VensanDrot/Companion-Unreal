@@ -120,6 +120,12 @@ void ADesktopMode::CheckSmoke() {
                       M.AutoPlays>=1 && !Overlay->MotionBusy && M.Weight<.01 && Frames>20;
             UE_LOG(LogTemp,Display,TEXT("DESKTOP %s MIXAMO checks=%d auto=%d previews=%d imported=%d"),
                 Good?TEXT("PASS"):TEXT("FAIL"),Travel->ActivityChecks,M.AutoPlays,M.Previews,Imported);
+#if !WITH_EDITOR
+            Good &= Solver && Life.Enabled && Interactions->Motion.Ready && !Seats.Contains(nullptr) && Clips.Num()>0 && Overlay->Models.Num()==1;
+            const FString Summary=FString::Printf(TEXT("%s motions=%d hands=%d IK=%d life=%d seats=%d matchedClips=%d models=%d checks=%d previews=%d frames=%d"),
+                Good?TEXT("PASS"):TEXT("FAIL"),M.Bank.Takes.Num(),Interactions->Motion.Ready,Solver!=nullptr,Life.Enabled,!Seats.Contains(nullptr),Clips.Num(),Overlay->Models.Num(),Travel->ActivityChecks,M.Previews,Frames);
+            FFileHelper::SaveStringToFile(Summary,*(FPaths::ProjectSavedDir()/TEXT("PackageTest.txt")));
+#endif
             Ready=false;
             FPlatformMisc::RequestExit(false);
         }

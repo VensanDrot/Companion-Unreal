@@ -17,7 +17,8 @@ public partial class Studio : Window
 {
     private sealed record Model(uint Id,string Kind,string Source,string Label);
     private sealed record MotionItem(uint Id,string Group,string Title);
-    private static readonly string GalleryPath=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../apps/Companion.Unreal/Saved/Gallery"));
+    private static readonly string GalleryPath=Program.InstalledGallery ??
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../apps/Companion.Unreal/Saved/Gallery"));
     private readonly List<Model> models=[];
     private readonly List<MotionItem> motions=[];
     private readonly Dictionary<uint,BitmapSource> images=[];
@@ -210,7 +211,12 @@ public partial class Studio : Window
     }
     private void HelpText()
     {
-            Notice.Text=page switch {0=>"Same companion, new look. VRM or humanoid GLB up to 200 MB.",1=>"Behavior changes apply immediately.",2=>"Select a motion to play it on the desktop.",_=>"Choose an item for the active model."};
+            Notice.Text=page switch {
+                0 when Program.InstalledGallery!=null=>"This edition includes one character. Customize her name and voice in Settings.",
+                0=>"Same companion, new look. VRM or humanoid GLB up to 200 MB.",
+                1=>"Behavior changes apply immediately.",
+                2=>"Select a motion to play it on the desktop.",
+                _=>"Choose an item for the active model."};
             Notice.ToolTip=null;
     }
     private string aliasFolder=GalleryPath;
@@ -300,7 +306,7 @@ public partial class Studio : Window
         Heading.Text=Titles[index];
         CountText.Text=(page==0?models.Count:motions.Count).ToString();
         Badge.Visibility=page is 0 or 2?Visibility.Visible:Visibility.Collapsed;
-        ImportButton.Visibility=page==0?Visibility.Visible:Visibility.Collapsed;
+        ImportButton.Visibility=page==0 && Program.InstalledGallery==null?Visibility.Visible:Visibility.Collapsed;
         Pages.Children.Clear();cards.Clear();actions.Clear();items.Clear();modes.Clear();switches.Clear(); slider=null;
         Pages.Children.Add(page switch {0=>Library(),1=>Behavior(),2=>Animations(),_=>Props()});
         ShowHero();

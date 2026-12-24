@@ -4,7 +4,29 @@ Windows desktop prototype using Unreal 5.9. Epic's Game Animation Sample CMC cha
 
 ## Desktop
 
-### Move to a new Windows PC
+### Install the standalone Windows app
+
+On a Windows x64 PC with a compatible DirectX 11 GPU, copy the private **Companion-0.3.0-x64.msi** and double-click it. Choose **Install**, then open **Companion** from the Start menu or the desktop. Setup installs for the current Windows account. Windows Settings → Apps → Installed apps can remove it.
+
+The MSI includes the Unreal Shipping runtime, the one character selected at build time, its prepared rig and materials, Epic locomotion content, 204 motion clips, four hand tracks, Studio, the .NET runtime and local Whisper. There is no separate engine, SDK, model or animation download on the destination PC. The installer is unsigned. Only use a file you obtained privately from a trusted build.
+
+Animation and local speech recognition work offline. To use AI chat and spoken replies, enter your own keys in **Settings → Keys** and connect to the internet. The installer leaves out the developer's credentials, chats, personal preferences, original VRM and other saved characters. Uninstalling the app leaves local user data in place. The cooked avatar is still private content. Keep the MSI out of public releases.
+
+**Changing the bundled model** requires the development build. Choose a different prepared VRM there and build a new MSI. The standalone app does not run the editor's VRM or GLB importer. Use a higher version for an upgrade.
+
+### Build a private installer
+
+On the Windows development PC, first complete the source setup below, including Whisper. Close Companion and run the following from the project root with PowerShell 7. The script uses the existing UE 5.9 toolchain and downloads WiX 5.0.2 into the build directory via NuGet.
+
+```powershell
+pwsh -File ./build-installer.ps1 -Version 0.3.1
+```
+
+The build creates an isolated project under `artifacts/installer/<version>/`. Use a new version or move the previous build directory before repeating it. Keep free space for a full copy of the sample, cooked data, compilation, the MSI and test extraction. The cook includes only the active VRM and its matching private retargeter. Setup uses the installed motion banks and local Whisper model. The script builds the editor module and Shipping executable, cooks and compresses Unreal content, publishes self-contained Studio and embeds app-local dependencies.
+
+After packaging it extracts the MSI into a temporary directory, compares every deployed file with the staged build and runs the offline animation, voice bridge and Studio checks. These tests briefly display the overlay. Transfer only the verified MSI. The adjacent SHA-256 file lets you compare a copy after transfer. Keep the generated files and any private assets outside Git.
+
+### Move the development project to a new Windows PC
 
 If you already have the private **Companion-NewPC.zip**, do step 2, extract the archive to a short path and open **Companion.cmd** in the extracted folder. The source and motion pack are already together. Choose a VRM if prompted.
 
