@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Companion · Motion review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#17171e;color:#f7f5ff;font:15px/1.5 "Segoe UI",sans-serif;padding:4vh 4vw;max-width:1220px}
+h1,h2,p{margin:0} h1{font-size:24px;letter-spacing:-.75px} h2{font-size:23px;line-height:1.2;min-height:32px}
+header,.row,.controls{display:flex;gap:10px;align-items:center;justify-content:space-between}
+header{padding-bottom:3vh} small,#info,#count,.id{color:#b8b4cd;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns: minmax(0,3fr) minmax(292px,2fr);gap:24px}
+section,aside{display:flex;flex-direction:column;background:#22222d;border:1px solid #383745;padding:20px;border-radius:20px;gap:14px;min-width:0}
+aside{padding:14px;max-height:84vh}
+input,button,select{border:0;background:#343343;color:#f7f5ff;padding:10px 13px;font:inherit;border-radius:9px;cursor:pointer;min-width:0}
+input[type=search]{width:100%;cursor:text}button:hover,select:hover{background:#4a485e}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #89ebce}
+button.active,#play{background:#cdb6ff;color:#211738}
+#play{min-width:84px} #list{overflow:auto;flex:1;scrollbar-color:#686578 transparent}
+#list button{display:flex;gap:13px;width:100%;text-align:left;background:transparent;align-items:center;padding:10px;font-size:14px}
+#list button:hover{background:#343343}#list button[aria-current=true]{background:#493966;color:white}
+#list button .id{font:13px Consolas,monospace;color:#cbc4dc}#list small{display:block;color:#b4ecd8;padding:12px 10px 4px}
+#group{color:#9de6d1;font-size:13px;margin-bottom:4px}
+video{display:block;margin:auto;height:min(43vh,430px);max-width:100%;background:#eee}
+.preview{background:#eee;border-radius:12px;overflow:hidden}
+#scrub{width:100%;accent-color:#b899fc;padding:0}
+#time{font:13px Consolas,monospace;color:#d4d0e7} .controls{flex-wrap:wrap;justify-content:flex-start}
+.controls select{margin-left:auto}#loop{accent-color:#b899fc}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{height:55vh}header,.row{flex-wrap:wrap}body{padding:15px}section{padding:14px}#count{font-size:12px}}
+</style>
+<header><h1>Companion <span style="color:#9f97b5;font-weight:400"> / Motion review</span></h1><span id="count"></span></header>
+<main><section>
+<div class="row"><div><p id="group"></p><h2 id="title"></h2></div>
+<div><button id="before">Before</button> <button id="after" class="active">After</button></div></div>
+<div class="preview"><video id="movie" src="after.mp4" muted playsinline preload="auto"></video></div>
+<div><div class="row"><small id="info"></small><span id="time"></span></div>
+<input type="range" id="scrub" aria-label="Frame in selected clip" value="0" min="0" step="1"></div>
+<div class="controls"><button id="prev" aria-label="Previous clip">←</button><button id="play">Play</button><button id="next" aria-label="Next clip">→</button>
+<label><input type="checkbox" id="loop"> Repeat</label>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></div>
+<small>Space plays or pauses. Use the left and right arrows to step one frame at a time. Switching versions restarts the selected clip.</small>
+</section>
+<aside><input type="search" id="find" placeholder="Find a move or category" aria-label="Search motions"><div id="list"></div></aside></main>
+<script>
+const clips=/*CHAPTERS*/[], el=id=>document.getElementById(id), v=el("movie"), bar=el("scrub"), list=el("list"), rate=24;
+let edition="After", i=0, pending=null;
+function mark(){
+ el("group").textContent=clips[i].group+"   /   "+String(i+1).padStart(3,"0");
+ el("title").textContent=clips[i].title;
+ bar.max=clips[i][edition][1]-1;
+ for(const b of list.querySelectorAll("button")) b.setAttribute("aria-current",String(+b.value===i));
+}
+function render(){
+ list.replaceChildren(); let g="",n=0;
+ clips.forEach((c,k)=>{
+  let num=String(k+1).padStart(3,"0");
+  if(!(num+" "+c.group+" "+c.title).toLowerCase().includes(el("find").value.toLowerCase().trim()))return;
+  if(g!==c.group){g=c.group;let h=document.createElement("small");h.textContent=g;list.append(h)}
+  let b=document.createElement("button"), s=document.createElement("span");
+  s.className="id";s.textContent=num;b.append(s,c.title);b.value=k;b.onclick=()=>go(k,true);list.append(b);n++;
+ });
+ el("count").textContent=n+" / "+clips.length+" motions   ·   24 fps   ·   Silent";
+ mark()
+}
+function go(k,start,offset=0){
+ i=(k+clips.length)%clips.length;mark();
+ if(!v.readyState){pending=[i,start,offset];return}
+ pending=null;
+ v.currentTime=(clips[i][edition][0]+offset+.02)/rate;
+ if(start)v.play().catch(()=>{});else v.pause()
+}
+v.onloadedmetadata=()=>{v.playbackRate=Number(el("speed").value);if(pending)go(...pending)};
+function toggle(){if(v.paused)v.play().catch(()=>{});else v.pause()}
+v.onplay=()=>el("play").textContent="Pause";v.onpause=()=>el("play").textContent="Play";
+v.onended=()=>{if(el("loop").checked)go(i,true)};
+el("play").onclick=toggle;v.onclick=toggle;el("prev").onclick=()=>go(i-1,true);el("next").onclick=()=>go(i+1,true);
+el("find").oninput=render;el("speed").onchange=e=>v.playbackRate=+e.target.value;
+bar.oninput=()=>go(i,false,Number(bar.value));
+for(let name of ["Before","After"])el(name.toLowerCase()).onclick=()=>{
+ if(edition===name)return;
+ pending=[i,!v.paused,0];edition=name;mark();
+ v.src=name.toLowerCase()+".mp4";v.load();
+ for(let key of ["before","after"])el(key).classList.toggle("active",key===name.toLowerCase())
+};
+document.addEventListener("keydown",e=>{
+ if(e.target.matches("input,select")||e.altKey||e.ctrlKey)return;
+ if(e.code==="Space"){e.preventDefault();toggle()}
+ if(["ArrowRight","ArrowLeft"].includes(e.code)){e.preventDefault();go(i,false,Math.max(0,Math.min(+bar.max,+bar.value+(e.code==="ArrowRight"?1:-1))))}
+});
+function tick(){
+ if(!pending&&!v.seeking){
+  let [base,len,a,b]=clips[i][edition], f=Math.floor(v.currentTime*rate+.001)-base;
+  if(f>=len&&i<clips.length-1){
+   if(el("loop").checked)go(i,true);
+   else{ i++;mark();[base,len,a,b]=clips[i][edition];f=0; }
+  }
+  f=Math.min(len-1,Math.max(0,f));bar.value=f;
+  el("info").textContent=(f<a?"Setup":f>b?"Release":"Motion")+"   ·   Frame "+(f+1)+" of "+len;
+  el("time").textContent=(f/rate).toFixed(2)+" / "+(len/rate).toFixed(2)+" s";
+ }
+ requestAnimationFrame(tick)
+}
+render();tick();
+</script></html>

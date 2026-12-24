@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(dir=u.Paths.convert_relative_path_to_full(u.Pat
     task.filename = str(preview)
     task.destination_path = "/Game/Private/Preview"
     task.automated = True
-    task.save = False
+    task.save = os.environ.get("COMPANION_SAVE") == "1"
     task.replace_existing = False
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     assets = task.get_objects()
@@ -34,6 +34,9 @@ mesh = next((x for x in assets if isinstance(x,u.SkeletalMesh)), None)
 if not mesh or not mesh.get_editor_property("skeleton"):
     raise RuntimeError("Missing skeletal mesh or skeleton")
 u.log("COMPANION avatar PASS " + str(mesh.get_class().get_name()))
+if task.save:
+    (preview.parent / "AvatarPath.txt").write_text(mesh.get_path_name(), encoding="utf8")
+    u.log("COMPANION saved " + mesh.get_path_name())
 schema = u.PoseSearchSchema()
 role = u.PoseSearchRoledSkeleton()
 role.set_editor_property("skeleton", mesh.get_editor_property("skeleton"))

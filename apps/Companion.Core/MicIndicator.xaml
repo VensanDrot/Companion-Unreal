@@ -1,0 +1,22 @@
+<Window x:Class="Companion.MicIndicator" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Companion microphone" Width="42" Height="42"
+ WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual" Topmost="True" ShowActivated="False"
+ ShowInTaskbar="False" AllowsTransparency="True" Background="Transparent" Focusable="False" UseLayoutRounding="True">
+ <Button x:Name="Silence" Focusable="False" Cursor="Hand" ToolTipService.InitialShowDelay="180">
+  <Button.Template>
+   <ControlTemplate TargetType="Button">
+    <ContentPresenter/>
+   </ControlTemplate>
+  </Button.Template>
+  <Grid Background="Transparent">
+   <Ellipse Margin="2,4,2,0" Fill="#42060710"/>
+   <Ellipse x:Name="Ring" Margin="1" Fill="#DA181921" StrokeThickness="1.5" Stroke="#BDA8F8"/>
+   <Ellipse x:Name="Disk" Fill="#252337" Margin="5"/>
+   <Path x:Name="Symbol" Width="18" Height="21" Stretch="Uniform" StrokeThickness="2" Stroke="#CDB6FF"
+         StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+         Data="M12 2 A4 4 0 0 1 16 6 V11 A4 4 0 0 1 8 11 V6 A4 4 0 0 1 12 2 Z M4 11 A8 8 0 0 0 20 11 M12 19 V23 M9 23 H15"/>
+   <Ellipse x:Name="Dot" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
+     Width="10" Height="10" Fill="#9DE6D1" Stroke="#191A26" StrokeThickness="2"/>
+  </Grid>
+ </Button>
+</Window>

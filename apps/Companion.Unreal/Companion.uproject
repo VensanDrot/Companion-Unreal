@@ -5,6 +5,10 @@
   "Description": "Companion desktop motion prototype",
   "Plugins": [
     {
+      "Name": "ProceduralMeshComponent",
+      "Enabled": true
+    },
+    {
       "Name": "PoseSearch",
       "Enabled": true
     },
@@ -45,6 +49,80 @@
       "TargetAllowList": [
         "Editor"
       ]
+    },
+    {
+      "Name": "ModelingToolsEditorMode",
+      "Enabled": true,
+      "TargetAllowList": [
+        "Editor"
+      ]
+    },
+    {
+      "Name": "RigLogic",
+      "Enabled": true
+    },
+    {
+      "Name": "LiveLink",
+      "Enabled": true
+    },
+    {
+      "Name": "LiveLinkControlRig",
+      "Enabled": true
+    },
+    {
+      "Name": "AnimationLocomotionLibrary",
+      "Enabled": true
+    },
+    {
+      "Name": "HairStrands",
+      "Enabled": true
+    },
+    {
+      "Name": "Mover",
+      "Enabled": true
+    },
+    {
+      "Name": "NetworkPrediction",
+      "Enabled": true
+    },
+    {
+      "Name": "ChaosMover",
+      "Enabled": true
+    },
+    {
+      "Name": "AnimationLayering",
+      "Enabled": true
+    },
+    {
+      "Name": "MovieSceneAnimMixer",
+      "Enabled": true
+    },
+    {
+      "Name": "DrawDebugLibrary",
+      "Enabled": true
+    },
+    {
+      "Name": "SmartObjects",
+      "Enabled": true
+    },
+    {
+      "Name": "Locomotor",
+      "Enabled": true
+    },
+    {
+      "Name": "CurveExpression",
+      "Enabled": true
+    },
+    {
+      "Name": "GameplayInteractions",
+      "Enabled": true
+    }
+  ],
+  "Modules": [
+    {
+      "LoadingPhase": "Default",
+      "Type": "Runtime",
+      "Name": "Companion"
     }
   ]
 }

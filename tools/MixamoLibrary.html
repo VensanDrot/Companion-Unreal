@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Companion · Motion library</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#9aedc7;--soft:#a2aabb;--line:#30353e;--panel:#181b22}
+body{background:#101217;color:#eef1f8;font:14px/1.45 'Segoe UI',system-ui,sans-serif;margin:0}
+body,button,input,select{font-family:'Segoe UI',system-ui,sans-serif}
+button,input,select{font-size:14px;color:inherit;background:#222630;border:1px solid #393e49;border-radius:8px;padding:10px 12px;min-width:0}
+button,select,input[type=range]{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{max-width:1560px;margin:auto;padding:24px clamp(12px,3.2vw,52px)}
+header,.line,.tools,.player,.row{display:flex;align-items:center;gap:10px}
+header,.line,.row{justify-content:space-between}
+header{margin-bottom:22px}
+header strong{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:600;letter-spacing:-.4px}
+header a{color:var(--accent);text-decoration:none;font-weight:600}
+#mark{width:29px;height:29px;background:var(--accent);border-radius:50% 50% 50% 8px;display:inline-grid;place-content:center;color:#121c1b;font-weight:800}
+header span{color:#888f9e;font-weight:400}
+h1{font-size:clamp(22px,2.6vw,34px);letter-spacing:-1px;line-height:1.25;margin:4px 0}
+small,footer,.minor{font-size:13px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(285px,30%) 1fr;gap:16px;min-height:610px;height:calc(100dvh - 140px)}
+aside,article{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.filters{padding:15px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.filters input,.filters select{width:100%}
+.filters .line{gap:8px}
+#list{overflow:auto;scrollbar-width:thin;scrollbar-color:#414753 transparent}
+#list button{display:block;text-align:left;width:100%;border:0;border-radius:0;border-left:3px solid transparent;padding:12px 15px;background:transparent;border-bottom:1px solid #292d35}
+#list button:hover{background:#242834}
+#list button[aria-pressed=true]{border-left-color:var(--accent);background:#20342f;color:var(--accent)}
+.row b{font-size:15px;font-weight:550}
+.time{font:12px Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+#count{color:#c1c9d8;margin:2px 0 0}
+#finger{width:auto;accent-color:var(--accent)}
+.meta{padding:18px 22px}
+#tag,.chip{font-size:11px;text-transform:uppercase;color:var(--accent);font-weight:700;letter-spacing:1.5px}
+#stage{position:relative;min-height:310px;flex:1;background:radial-gradient(ellipse at center,#2b3340 0%,#181d26 73%);border-block:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.chip,.hint{position:absolute;pointer-events:none;left:18px}
+.chip{top:15px;color:#d7dee9;letter-spacing:1px}
+.hint{bottom:14px;font-size:12px;color:var(--soft)}
+.tools{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.tools button,.tools select{padding:7px 11px;font-size:13px}
+.player{padding:14px 20px}
+.player button{width:82px;color:#11251f;font-weight:650;background:var(--accent);border-color:transparent}
+input[type=range]{accent-color:var(--accent);flex:1;width:55%;padding:0}
+#note{padding:0 22px 16px;color:var(--soft);overflow-wrap:anywhere}
+footer{margin:14px 2px 0}
+@media(max-width:900px){.meta{align-items:start;flex-direction:column}.cols{height:auto;min-height:640px}aside,article{height:76dvh;min-height:640px}}
+@media(max-width:700px){main{padding-top:15px}header strong{gap:7px;font-size:16px}.cols{display:flex;flex-direction:column;gap:12px}article{order:-1;min-height:505px;height:68dvh}aside{height:410px;min-height:0}.meta,.player{padding:12px}.tools{justify-content:start}#note{padding:0 12px 10px}.chip{top:10px}.hint{bottom:8px}#stage{min-height:215px}header strong span{display:none}}
+</style></head>
+<body><main>
+<header><strong><i id="mark">C</i> Companion <span>/</span> Motion library</strong><a href="clips.csv">Clip list ↓</a></header>
+<div class="cols">
+<aside>
+<div class="filters">
+<input id="search" type="search" placeholder="Search actions or packs" aria-label="Search motions">
+<select id="category" aria-label="Category"><option value="">All categories</option><option value="*">Recommended first</option></select>
+<div class="line"><small id="count"></small><label><input id="finger" type="checkbox"> Moving fingers</label></div>
+</div>
+<div id="list"></div></aside>
+<article>
+<div class="meta line"><div><div id="tag"></div><h1 id="title"></h1><small id="stats"></small></div>
+<div class="tools"><select id="focus" aria-label="Focus"><option value="Hips">Full body</option><option value="LeftHand">Left hand</option><option value="RightHand">Right hand</option></select><button id="view">Reset view</button></div></div>
+<div id="stage"><canvas id="canvas" aria-label="Rotatable Mixamo skeleton preview"></canvas><span class="chip">Y Bot · Source motion</span><span class="hint">Drag to turn · Scroll to zoom</span></div>
+<div class="player"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1" step=".0001" value="0" aria-label="Scrub clip"><span class="time" id="stamp"></span>
+<select id="speed" aria-label="Playback rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select></div>
+<div id="note"></div>
+</article></div>
+<footer>Local Mixamo previews sampled at 30 fps. Horizontal hip travel is centered. Finger movement measures local joint changes above 0.25°. These previews show source poses before VRM retargeting and prop IK.</footer>
+</main>
+<script>
+const {bones,parents,clips}=/*DATA*/null;
+const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
+const first=['Two-hand wave','Reach for cursor','Shift weight','Yawn','Standing text','Seated drink','Swing legs','Beckon','Ladder - climb','Head Nod Yes','Sit down','Stand up','General conversation','Neck roll','Listening groove','Pick up object','Reach over ledge','Pistol Idle','Standing 1H Cast Spell 01'];
+function rank(m){const i=first.indexOf(m.title);return i<0?(m.source==='Singles'?100:200):i}
+clips.sort((a,b)=>rank(a)-rank(b)||a.category.localeCompare(b.category)||a.title.localeCompare(b.title));
+for(const cat of [...new Set(clips.map(m=>m.category))].sort())$('category').add(new Option(cat+' ('+clips.filter(c=>c.category===cat).length+')',cat));
+let track,frameCount,keys,at=0,yaw=.27,zoom=1,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;
+function select(m){
+ track=m;at=0;
+ const raw=atob(m.pose);keys=new Int16Array(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);frameCount=keys.length/(bones.length*3);
+ $('title').textContent=m.title;$('tag').textContent=m.category;$('stats').textContent=m.seconds.toFixed(2)+' s  ·  '+m.moving+' moving joints  ·  '+m.finger_joints+' finger joints';
+ $('note').textContent=m.source+'  /  '+m.original+'    ·    local/Mixamo/Collection/'+m.path;
+ for(const b of $('list').children)b.setAttribute('aria-pressed',b.clip===m);
+}
+function filter(){
+ const q=$('search').value.trim().toLowerCase(),cat=$('category').value;
+ const found=clips.filter(m=>(!cat||cat===m.category||(cat==='*'&&first.includes(m.title)))&&(!$('finger').checked||m.finger_joints)&&
+ [m.title,m.source,m.category,m.original].join(' ').toLowerCase().includes(q));
+ $('count').textContent=found.length+' of '+clips.length+' clips';
+ const box=$('list');box.replaceChildren();
+ for(const m of found){let b=document.createElement('button');b.clip=m;b.innerHTML='<div class="row"><b></b><span class="time"></span></div><small></small>';b.querySelector('b').textContent=m.title;
+ b.querySelector('small').textContent=m.category+(first.includes(m.title)?" · Recommended":"");b.querySelector('.time').textContent=m.seconds.toFixed(1)+' s';
+ b.setAttribute('aria-pressed',track===m);b.onclick=()=>select(m);box.append(b)}
+ if(!found.length){box.textContent='No matches. Try another category.'}else if(!found.includes(track))select(found[0]);box.scrollTop=0;
+}
+for(const k of ['search','category','finger'])$(k).oninput=filter;
+filter();
+$('seek').oninput=e=>{at=Number(e.target.value)*track.seconds;play=false};
+$('play').onclick=()=>{play=!play};
+$('view').onclick=()=>{yaw=.27;pitch=0;zoom=1;$('focus').value='Hips'};
+$('focus').onchange=()=>zoom=1;
+let start,topY,pitch=0;
+canvas.onpointerdown=e=>{start=e.clientX;topY=e.clientY;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=(e.clientX-start)*.014;start=e.clientX;pitch=Math.max(-1.45,Math.min(1.45,pitch+(e.clientY-topY)*.012));topY=e.clientY}};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(4,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)))};
+const digit=bones.map(n=>/Hand.+\d/.test(n));
+const width=bones.map((n,i)=>digit[i]?.81:n==='HeadTop_End'?15:/Toe/.test(n)?4.7:/Leg/.test(n)?9:/Arm/.test(n)?6.1:/Spine/.test(n)?18:/Shoulder/.test(n)?7.4:4.9);
+function render(now){
+ const dt=last?Math.min(.095,(now-last)/1000):0;last=now;
+ if(play)at=(at+dt*Number($('speed').value))%track.seconds;
+ $('play').textContent=play?'Pause':'Play';$('seek').value=at/track.seconds;$('stamp').textContent=at.toFixed(1)+' / '+track.seconds.toFixed(1)+' s';
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const focus=$('focus').value,full=focus==='Hips',t=at/track.seconds*(frameCount-1),a=Math.floor(t),b=Math.min(frameCount-1,a+1);
+ const pts=bones.map((_,i)=>[0,1,2].map(j=>{let k=i*3+j;return (keys[a*bones.length*3+k]*(1-(t-a))+keys[b*bones.length*3+k]*(t-a))/8}));
+ const center=full?[0,track.height*.5,0]:pts[bones.indexOf(focus+'Middle1')];
+ const scale=zoom*(full?Math.min(w/210,h/(Math.max(track.height,155)*1.23)):Math.min(w,h)/31);
+ const C=Math.cos(yaw),S=Math.sin(yaw);
+ const project=([x,y,z])=>{
+  x-=center[0];y-=center[1];z-=center[2];
+  const depth=z*C-x*S;
+  return [w*.5+(x*C+z*S)*scale,h*.5-(y*Math.cos(pitch)-depth*Math.sin(pitch))*scale,depth*Math.cos(pitch)+y*Math.sin(pitch)]
+ };
+ const p=pts.map(project);
+ function line(A,B,l,c){ctx.strokeStyle=c;ctx.lineWidth=l;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke()}
+ if(full){const y=project([0,0,0])[1];line([w*.12,y],[w*.88,y],1,'#515c70');ctx.fillStyle='#090e1777';ctx.beginPath();ctx.ellipse(w/2,y,42*scale,4.8*scale,0,0,2*Math.PI);ctx.fill()}
+ const segments=parents.map((par,i)=>({par,i})).filter(({par,i})=>par>=0&&(full||bones[i].startsWith(focus))).sort((a,b)=>p[a.i][2]+p[a.par][2]-p[b.i][2]-p[b.par][2]);
+ for(const {par,i} of segments){
+   const n=bones[i],tone=digit[i]?'#f8ce86':n.startsWith('Left')?'#8fe4c1':n.startsWith('Right')?'#98baff':'#e5eafa';
+   const r=Math.max(width[i]*scale,.8);line(p[par],p[i],r+(digit[i]?.5:2),'#161d29');line(p[par],p[i],r,tone);
+   if(!digit[i]&&n!=='HeadTop_End')line(p[i],p[i],r*.35,'#303744');
+ }
+ requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script></body></html>

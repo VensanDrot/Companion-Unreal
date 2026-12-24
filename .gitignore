@@ -21,3 +21,5 @@
 .venv/
 .vs/
 __pycache__/
+/apps/Companion.Core/bin/
+/apps/Companion.Core/obj/
