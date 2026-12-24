@@ -1,11 +1,13 @@
 param(
     [switch]$Rig, [switch]$Build, [switch]$Test, [switch]$Run,
     [ValidateRange(0,7680)][int]$Width=0,
-    [string]$Engine="$env:USERPROFILE\Epic Games\UE_5.9\Engine"
+    [string]$Engine
 )
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
+    . ./tools/SetupPaths.ps1
+    $Engine=Find-CompanionEngine $Engine
     $proj=(Resolve-Path apps/Companion.Unreal/Companion.uproject).Path
     [void][IO.Directory]::CreateDirectory("$PSScriptRoot/artifacts")
     if ($Build) { & ./desktop.ps1 -Build -Engine $Engine }

@@ -1,5 +1,9 @@
 /artifacts/
 /local/
+# Private cross-PC backups, even when dropped into the checkout root.
+Companion-Transfer*.zip
+Companion-Transfer*.partial
+Companion-NewPC*.zip
 **/Binaries/
 **/DerivedDataCache/
 **/Intermediate/

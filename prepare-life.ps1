@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Model,
     [switch]$Reuse,
-    [string]$Engine="$env:USERPROFILE\Epic Games\UE_5.9\Engine"
+    [string]$Engine
 )
 $ErrorActionPreference = 'Stop'
 $file = Get-Item -LiteralPath $Model
@@ -12,16 +12,12 @@ Push-Location $PSScriptRoot
 try {
     $app = "$PSScriptRoot/apps/Companion.Unreal"
     $saved = "$app/Saved"
-    $sha = [Security.Cryptography.SHA256]::Create()
-    try {
-        $prefix = [Text.Encoding]::ASCII.GetBytes("automatic-v1")
-        [void]$sha.TransformBlock($prefix,0,$prefix.Length,$prefix,0)
-        $bytes = [IO.File]::ReadAllBytes($file.FullName)
-        [void]$sha.TransformFinalBlock($bytes,0,$bytes.Length)
-        $profile = "V"+([BitConverter]::ToString($sha.Hash).Replace("-","").ToLowerInvariant().Substring(0,16))
-    } finally { $sha.Dispose() }
+    . ./tools/SetupPaths.ps1
+    [void][IO.Directory]::CreateDirectory($saved)
+    [void][IO.Directory]::CreateDirectory("$PSScriptRoot/artifacts")
     $log = "$PSScriptRoot/artifacts/life.log"
     if (!$Reuse) {
+        $Engine=Find-CompanionEngine $Engine
         [IO.File]::WriteAllText("$saved/LifeRequest.txt",$file.FullName)
         $py = (Resolve-Path tools/PrepareLife.py).Path
         $opts = @(
@@ -35,8 +31,13 @@ try {
             throw "Avatar preparation failed. See $log"
         }
     }
-    $id = $profile.Substring(1)
-    $mesh = [IO.File]::ReadAllText("$saved/Mesh_$id.txt").Trim()
+    # AutoVrm chooses a cache version by skeleton. Use its actual result,
+    # including armature-v2 rigs, rather than guessing the version in PowerShell.
+    $marker=if($Reuse){"$saved/Model_$key.txt"}else{"$saved/LifeMesh.txt"}
+    $mesh=[IO.File]::ReadAllText($marker).Trim()
+    if($mesh -cnotmatch '^/Game/Private/Life/V([a-f0-9]{16})/'){throw 'Missing generated VRM mesh.'}
+    $id=$Matches[1]
+    $profile="V$id"
     $rig = [IO.File]::ReadAllText("$saved/Rig_$id.txt").Trim()
     if (!$mesh.StartsWith("/Game/Private/Life/$profile/") -or !$rig.StartsWith('/Game/Private/Retarget/')) {
         throw 'The prepared mesh or rig does not match this request.'
@@ -53,6 +54,8 @@ try {
         }
         [IO.File]::WriteAllText("$saved/$item.txt",$files[$item])
     }
-    [IO.File]::WriteAllText("$saved/Model_$key.label",$file.BaseName)
+    if(!(Test-Path -LiteralPath "$saved/Model_$key.label")){
+        [IO.File]::WriteAllText("$saved/Model_$key.label",$file.BaseName)
+    }
     Write-Output "Selected $mesh"
 } finally { Pop-Location }

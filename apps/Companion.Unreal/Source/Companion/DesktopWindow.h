@@ -3,6 +3,7 @@
 #include <dwmapi.h>
 #include <commdlg.h>
 #include "Async/Async.h"
+#include "Misc/PackageName.h"
 #include "PocketActivity.h"
 #include "DesktopTray.h"
 
@@ -289,7 +290,8 @@ struct FDesktopWindow {
         IFileManager::Get().FindFiles(SavedFiles,*(Folder/TEXT("Model_*.label")),true,false);
         HMENU Library=CreatePopupMenu();
         auto AddChoice=[&](const FString& Label,const FString& Asset) {
-            if(!Asset.StartsWith(TEXT("/Game/Private/")) || Choices.Contains(Asset)) return;
+            if(!Asset.StartsWith(TEXT("/Game/Private/")) || Asset.Contains(TEXT("..")) || Choices.Contains(Asset)) return;
+            if(!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Asset))) return;
             int Id=100+Choices.Add(Asset);
             AppendMenuW(Library,MF_STRING,Id,*Label.Replace(TEXT("&"),TEXT("&&")));
         };

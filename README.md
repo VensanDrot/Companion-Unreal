@@ -4,17 +4,39 @@ Windows desktop prototype using Unreal 5.9. Epic's Game Animation Sample CMC cha
 
 ## Desktop
 
-Install UE 5.9, Visual Studio 2022 Build Tools with MSVC x64, Windows SDK 26100 and .NET Framework 4.8 SDK, the .NET 10 SDK with Windows desktop support, PowerShell 7 and Python. Create the 5.9 [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) project through Epic. Setup expects it in Documents/Unreal Projects/GameAnimationSample or accepts `-Sample`. Pass `-Engine` pointing to the Engine directory for a custom install.
+### Move to a new Windows PC
+
+If you already have the private **Companion-NewPC.zip**, do step 2, extract the archive to a short path and open **Companion.cmd** in the extracted folder. The source and motion pack are already together. Choose a VRM if prompted.
+
+A Git clone contains the application code. For the same animation library, bring a **private transfer ZIP** and create Epic's sample locally. Setup uses Unreal's built-in Python to import the character. The desktop app needs neither Unity nor a separate Python installation.
+
+1. **On the original PC**, use the existing `local/Companion-Transfer.zip` or run the export command below from the project root. Copy that ZIP privately to the new PC. It contains the 204 prepared motion clips and four hand tracks. Add `-Model` to include one VRM you have permission to transfer. Without it, the installer asks you to choose a VRM on first use.
+2. **On the new PC**, install 64-bit [PowerShell 7.2+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) with Windows desktop support, Visual Studio 2022 or Build Tools with MSVC x64/x86, Windows SDK 10.0.26100 and .NET Framework 4.8 SDK. Use Epic Games Launcher to install Unreal Engine 5.9 and create a UE 5.9 [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016) project. Leave room for a second copy of the sample (about 6 GB), Unreal caches, builds and your models.
+3. **Clone this repository** into a short path, e.g. `C:\Dev\Companion-Unreal`. Put the ZIP beside `Companion.cmd` or select it when prompted. Double-click **Companion.cmd**. On the first run it calls **Setup.cmd**, checks prerequisites, verifies the motion data, copies missing Epic content, downloads and verifies multilingual Whisper, builds both apps, prepares the VRM, runs offline checks and opens Studio. The first shader build may take several minutes. Later launches skip setup.
+4. **For chat and speech**, enter your own keys in **Settings → Keys**. The ZIP excludes API keys, conversation history, settings, other models, raw motion files and Epic assets. Keep it private and only use a pack you trust. It is unencrypted. Neither the VRM nor the motion data belongs in Git.
+
+### PowerShell options
+
+Export on the PC with the installed library. An existing ZIP is never overwritten. Use `-Pack` to choose a new destination.
 
 ```powershell
-python -m pip install -r requirements.txt
-python tools/PrepareWalk.py
-pwsh -File ./desktop.ps1 -Setup
-pwsh -File ./desktop.ps1 -Smoke
-pwsh -File ./desktop.ps1 -Run
+pwsh -File ./tools/MotionPack.ps1 -Export
+# Optional alternative including one avatar
+pwsh -File ./tools/MotionPack.ps1 -Export -Model 'D:\Models\Avatar.vrm' -Pack 'D:\Private\Companion-Transfer-Avatar.zip'
 ```
 
-Setup copies missing sample assets locally, builds the native editor module and saves the selected avatar once under Content/Private. The baked CMU clip is only used for the separate editor preview. Rebuild code with `-Build` after exiting the desktop app. The smoke test logs selected databases and clips in artifacts/desktop.log and saves render checks in the project's Saved folder.
+For unattended setup put `Companion-Transfer.zip` in the root or `local/`, plus `local/Avatar.vrm` if the ZIP omits the avatar. Alternatively pass `-Pack` and `-Model` with file paths. The default sample folder is `Documents\Unreal Projects\GameAnimationSample`. For custom paths use `-Sample` with the project folder and `-Engine` with your UE_5.9 installation. Supply `-Engine` to subsequent launches too if Epic has no record of that installation.
+
+```powershell
+pwsh -File ./setup.ps1 -CheckOnly
+pwsh -File ./setup.ps1 -Verify -Run
+# Alternative with custom paths
+pwsh -File ./setup.ps1 -Engine 'D:\UE_5.9' -Sample 'D:\GameAnimationSample' -Pack 'E:\Companion-Transfer.zip' -Model 'E:\Avatar.vrm' -Verify -Run
+```
+
+Exit Companion before running setup again. It keeps the current working character unless you supply `-Model`. It preserves existing sample files and refuses to overwrite conflicting motion files. **Setup.cmd** reruns the build and checks. `-CheckOnly` checks prerequisites and motion data without writing files. `-SkipWhisper` skips the speech recognition download. Install it later with `./setup-whisper.ps1`. `-Verify` runs the conversation self-test, validates the motion library on the saved rig and exercises several transitions. See `artifacts/build-desktop.log`, `artifacts/life.log`, `artifacts/setup-voice-test.txt` and `artifacts/desktop.log`.
+
+For development, `./desktop.ps1 -Setup` calls the same installer. Rebuild code with `./desktop.ps1 -Build`, run the general desktop test with `./desktop.ps1 -Smoke` or open Studio with `./desktop.ps1 -Menu`. The standalone editor preview below still uses Python and a CMU walk.
 
 ## Companion Studio
 
@@ -93,7 +115,7 @@ Explore chooses gestures based on posture, recent clips and pointer stillness. I
 
 For the local [before and after player](artifacts/review-after/index.html), search by category or title, choose a clip and use the arrows to inspect frames. The silent comparison is generated on this machine and stays outside version control. [Full motion review](docs/MotionReview.md) explains the checks and regeneration steps. The [gallery report](artifacts/gallery-review/index.html) compares full plays and midpoint interruptions across saved characters.
 
-The optional offline bank uses `local/Mixamo/Collection/sources.csv` and the matching FBXs. The desktop launcher refreshes it when the collection or bake tools change. Run `python -B tools/BakeLibrary.py` to force a refresh. The bank lives in `apps/Companion.Unreal/Saved/DesktopMotions.bytes`. Keep source motions and the generated bank local. Without the bank the native desktop behaviors remain available.
+The transfer ZIP restores `DesktopMotions.bytes` and `HandMotion.bytes` in `apps/Companion.Unreal/Saved`. It pins the reference set by SHA-256. Rebuilding the clips from source is optional. With `local/Mixamo/Collection/sources.csv` and the matching FBXs, the desktop launcher refreshes the bank when the collection or bake tools change. Run `python -B tools/BakeLibrary.py` to force a refresh. Update the reference sizes and hashes in `tools/MotionPack.ps1` after deliberately changing the library. Native desktop behaviors use Epic content and can still run separately. Full setup requires the reference library.
 
 ```powershell
 ./desktop.ps1 -Build -LibrarySmoke

@@ -1,9 +1,11 @@
 param([switch]$ReviewFixture,
       [ValidatePattern('^[0-9a-fA-F]{8}$')][string[]]$Avatar,
-      [string]$Engine="$env:USERPROFILE\Epic Games\UE_5.9\Engine")
+      [string]$Engine)
 $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    . ./tools/SetupPaths.ps1
+    $Engine=Find-CompanionEngine $Engine
     $root="apps/Companion.Unreal"
     $project=(Resolve-Path "$root/Companion.uproject").Path
     $selection=Get-FileHash "$root/Saved/AvatarPath.txt"
